@@ -1,5 +1,7 @@
-
 import streamlit as st
+import pandas as pd
+import plotly.express as px
+
 from api import fetch_api
 
 # Page configuration
@@ -48,9 +50,95 @@ if page == "API Connection Test":
         else:
             st.error("Connection failed. Check API settings.")
 # Page content
+
 if page == "Overview":
-    st.header("Business Overview")
-    st.info("Dashboard metrics will appear here.")
+
+    st.title("Business Overview")
+    st.markdown("### E-commerce Analytics Dashboard")
+
+    # Fetch overview data
+    overview = fetch_api("overview")
+
+    if overview:
+
+        # KPI Cards
+        col1, col2, col3, col4 = st.columns(4)
+
+        col1.metric(
+            "Total Revenue",
+            f"₹{float(overview['total_revenue']):,.2f}"
+        )
+
+        col2.metric(
+            "Total Orders",
+            f"{int(overview['total_orders']):,}"
+        )
+
+        col3.metric(
+            "Total Customers",
+            f"{int(overview['total_customers']):,}"
+        )
+
+        col4.metric(
+            "Total Products",
+            f"{int(overview['total_products']):,}"
+        )
+
+    else:
+        st.error("Unable to load overview data.")
+
+    st.divider()
+
+    # Fetch sales data
+    sales = fetch_api("sales")
+
+    if sales:
+
+        st.subheader("Monthly Sales Trend")
+
+        monthly_data = pd.DataFrame(sales["monthly_sales"])
+
+        if not monthly_data.empty:
+
+            monthly_data["month"] = pd.to_datetime(
+                monthly_data["month"].astype(str)
+            )
+
+            monthly_data = monthly_data.sort_values("month")
+
+            fig = px.line(
+                monthly_data,
+                x="month",
+                y="revenue",
+                markers=True,
+                title="Monthly Revenue"
+            )
+
+            st.plotly_chart(fig, use_container_width=True)
+
+        st.subheader("Category-wise Revenue")
+
+        category_data = pd.DataFrame(sales["category_sales"])
+
+        if not category_data.empty:
+
+            fig = px.bar(
+                category_data,
+                x="category",
+                y="revenue",
+                color="category",
+                title="Revenue by Product Category"
+            )
+
+            st.plotly_chart(fig, use_container_width=True)
+
+        st.metric(
+            "Average Order Value",
+            f"₹{float(sales['average_order_value']):,.2f}"
+        )
+
+    else:
+        st.error("Unable to load sales analytics.")
 
 elif page == "Customers":
     st.header("Customer Analytics")
