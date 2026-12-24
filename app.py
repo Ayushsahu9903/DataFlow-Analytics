@@ -100,21 +100,37 @@ if page == "Overview":
 
         if not monthly_data.empty:
 
-            monthly_data["month"] = pd.to_datetime(
-                monthly_data["month"].astype(str)
+            monthly_data["month_date"] = pd.to_datetime(
+                dict(
+                     year=monthly_data["year"].astype(int),
+                      month=monthly_data["month"].astype(int),
+                      day=1
+                )
             )
 
-            monthly_data = monthly_data.sort_values("month")
+            monthly_data = monthly_data.sort_values("month_date")
 
             fig = px.line(
-                monthly_data,
-                x="month",
-                y="revenue",
-                markers=True,
-                title="Monthly Revenue"
-            )
+    monthly_data,
+    x="month_date",
+    y="revenue",
+    markers=True,
+    title="Monthly Revenue",
+    labels={
+        "month_date": "Month",
+        "revenue": "Revenue (₹)"
+    }
+)
 
-            st.plotly_chart(fig, use_container_width=True)
+fig.update_layout(
+    xaxis=dict(
+        tickformat="%b %Y",
+        title="Month"
+    ),
+    yaxis_title="Revenue (₹)"
+)
+
+st.plotly_chart(fig, use_container_width=True)
 
         st.subheader("Category-wise Revenue")
 
