@@ -743,7 +743,7 @@ elif page == "AI Chatbot":
         # Get response from Gemini through Express API
         with st.chat_message("assistant"):
 
-    with st.spinner("Analyzing your business data..."):
+        with st.spinner("Analyzing your business data..."):
 
         result = post_chatbot_question(prompt)
 
