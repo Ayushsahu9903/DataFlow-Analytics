@@ -33,7 +33,7 @@ page = st.sidebar.radio(
         "API Connection Test"
     ]
 )
-elif page == "API Connection Test":
+if page == "API Connection Test":
 
     st.title("API Connection Test")
 
