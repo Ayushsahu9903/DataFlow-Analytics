@@ -40,3 +40,43 @@ def fetch_api(endpoint):
     except Exception as error:
         st.error(f"Error: {error}")
         return None
+
+def post_chatbot_question(question):
+
+    base_url = st.secrets["API_BASE_URL"].rstrip("/")
+    api_token = st.secrets["API_TOKEN"]
+
+    chatbot_url = (
+        base_url.replace("/analytics", "/chatbot") + "/chat"
+    )
+
+    headers = {
+        "x-api-key": api_token
+    }
+
+    try:
+        response = requests.post(
+            chatbot_url,
+            headers=headers,
+            json={"question": question},
+            timeout=60
+        )
+
+        response.raise_for_status()
+
+        result = response.json()
+
+        if result.get("status") != "success":
+            raise Exception(
+                result.get("message", "Chatbot request failed")
+            )
+
+        return result.get("data", {}).get("answer")
+
+    except requests.exceptions.RequestException as error:
+        st.error(f"Chatbot API connection failed: {error}")
+        return None
+
+    except Exception as error:
+        st.error(f"Chatbot error: {error}")
+        return None
