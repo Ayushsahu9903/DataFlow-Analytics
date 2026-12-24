@@ -3,7 +3,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-from api import fetch_api
+from api import fetch_api,post_chatbot_question
 
 
 # --------------------------------------------------
@@ -690,6 +690,7 @@ elif page == "Payments":
         st.error("Unable to load payment analytics.")
 
 
+
 # ==================================================
 # 6. AI CHATBOT PAGE
 # ==================================================
@@ -700,57 +701,66 @@ elif page == "AI Chatbot":
 
     st.markdown(
         """
-        Ask questions about your e-commerce analytics data.
-
-        The chatbot interface is currently under development.
+        Ask questions and get AI-generated answers
+        using Google Gemini.
         """
     )
 
-    st.info(
-        "AI chatbot integration has not been connected yet. "
-        "We will add the AI model and Redshift query functionality "
-        "in a later phase."
-    )
-
+    # Initialize chat history
     if "chat_history" not in st.session_state:
         st.session_state.chat_history = []
 
+    # Clear chat button
+    col1, col2 = st.columns([5, 1])
+
+    with col2:
+        if st.button("Clear Chat"):
+            st.session_state.chat_history = []
+            st.rerun()
+
+    # Display previous conversation
     for message in st.session_state.chat_history:
 
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
 
+    # Chat input
     prompt = st.chat_input(
         "Ask a question about your business data..."
     )
 
     if prompt:
 
-        st.session_state.chat_history.append(
-            {
-                "role": "user",
-                "content": prompt
-            }
-        )
+        # Save user message
+        st.session_state.chat_history.append({
+            "role": "user",
+            "content": prompt
+        })
 
         with st.chat_message("user"):
             st.markdown(prompt)
 
+        # Get response from Gemini through Express API
         with st.chat_message("assistant"):
-            st.write(
-                "The AI assistant is not connected yet. "
-                "We will implement this functionality in a later phase."
-            )
 
-        st.session_state.chat_history.append(
-            {
-                "role": "assistant",
-                "content": (
-                    "The AI assistant is not connected yet. "
-                    "We will implement this functionality in a later phase."
-                )
-            }
-        )
+            with st.spinner("Gemini is thinking..."):
+
+                answer = post_chatbot_question(prompt)
+
+                if answer:
+
+                    st.markdown(answer)
+
+                    st.session_state.chat_history.append({
+                        "role": "assistant",
+                        "content": answer
+                    })
+
+                else:
+                    st.warning(
+                        "Unable to generate a response. "
+                        "Please try again."
+                    )
 
 
 # ==================================================
