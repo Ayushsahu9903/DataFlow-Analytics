@@ -743,24 +743,22 @@ elif page == "AI Chatbot":
         # Get response from Gemini through Express API
         with st.chat_message("assistant"):
 
-            with st.spinner("Gemini is thinking..."):
+    with st.spinner("Analyzing your business data..."):
 
-                answer = post_chatbot_question(prompt)
+        result = post_chatbot_question(prompt)
 
-                if answer:
+        if result:
+            answer = result.get("answer", "No answer generated.")
 
-                    st.markdown(answer)
+            st.markdown(answer)
 
-                    st.session_state.chat_history.append({
-                        "role": "assistant",
-                        "content": answer
-                    })
+            st.session_state.chat_history.append({
+                "role": "assistant",
+                "content": answer
+            })
 
-                else:
-                    st.warning(
-                        "Unable to generate a response. "
-                        "Please try again."
-                    )
+        else:
+            st.warning("Unable to generate a response. Please try again.")
 
 
 # ==================================================
