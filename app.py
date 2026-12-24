@@ -1,5 +1,6 @@
 
 import streamlit as st
+from api import fetch_api
 
 # Page configuration
 st.set_page_config(
@@ -28,10 +29,24 @@ page = st.sidebar.radio(
         "Products",
         "Orders",
         "Payments",
-        "AI Chatbot"
+        "AI Chatbot",
+        "API Connection Test"
     ]
 )
+elif page == "API Connection Test":
 
+    st.title("API Connection Test")
+
+    if st.button("Test Redshift Connection"):
+
+        result = fetch_api("health")
+
+        if result:
+            st.success("Connected to Redshift successfully!")
+
+            st.json(result)
+        else:
+            st.error("Connection failed. Check API settings.")
 # Page content
 if page == "Overview":
     st.header("Business Overview")
