@@ -744,20 +744,37 @@ elif page == "AI Chatbot":
         with st.chat_message("assistant"):
 
             with st.spinner("Analyzing your business data..."):
+        
                 result = post_chatbot_question(prompt)
-
-                if result:
-                    answer = result.get("answer", "No answer generated.")
-
+        
+                if isinstance(result, dict):
+        
+                    answer = result.get(
+                        "answer",
+                        "No answer generated."
+                    )
+        
                     st.markdown(answer)
-
+        
                     st.session_state.chat_history.append({
                         "role": "assistant",
                         "content": answer
-            })
-
+                    })
+        
+                elif isinstance(result, str):
+        
+                    st.markdown(result)
+        
+                    st.session_state.chat_history.append({
+                        "role": "assistant",
+                        "content": result
+                    })
+        
                 else:
-                    st.warning("Unable to generate a response. Please try again.")
+        
+                    st.warning(
+                        "Unable to generate a response. Please try again."
+                    )
 
 
 # ==================================================
