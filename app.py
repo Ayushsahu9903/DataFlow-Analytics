@@ -763,4 +763,3 @@ st.caption(
     "DataFlow Analytics | Powered by Streamlit, "
     "Amazon Redshift and AWS Data Engineering"
 )
-```
